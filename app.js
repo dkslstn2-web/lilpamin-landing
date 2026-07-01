@@ -71,46 +71,8 @@ function initVideoControllers() {
   const modalVideo = document.getElementById('modal-video');
   const modalClose = document.getElementById('modal-close');
 
-  // Viewport-based automated playback & decoder release using IntersectionObserver
-  // We use rootMargin to start preloading slightly before the card enters the screen for a seamless loop.
-  const videoObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      const video = entry.target;
-      const dataSrc = video.getAttribute('data-src');
-
-      if (entry.isIntersecting) {
-        // Only load src when the video is near or in the viewport
-        if (!video.src || video.src === '' || video.src === window.location.href) {
-          video.src = dataSrc;
-          video.load();
-        }
-        video.play().catch(err => {
-          console.log("Viewport observer autoplay blocked:", err.message);
-        });
-      } else {
-        // Pause and completely empty the src attribute when out of view.
-        // Calling load() is required to force Safari to release the hardware decoder resources immediately.
-        video.pause();
-        if (video.src && video.src !== '' && video.src !== window.location.href) {
-          video.src = '';
-          try {
-            video.load();
-          } catch(e) {
-            // Ignore error from empty src
-          }
-        }
-      }
-    });
-  }, {
-    root: null,
-    rootMargin: '0px 150px 0px 150px', // Preload 150px before entering, unload 150px after leaving
-    threshold: 0.01
-  });
-
-  // Initialize and observe marquee videos
+  // Initialize marquee videos: add black frame protection
   document.querySelectorAll('.video-card video').forEach(video => {
-    videoObserver.observe(video);
-    
     // Seek past the first frame to avoid starting with a black screen
     video.addEventListener('loadedmetadata', () => {
       if (video.currentTime === 0) {
@@ -125,10 +87,10 @@ function initVideoControllers() {
     });
   });
 
-  // Fallback: Force play on document touch to bypass any Safari autoplay blocks
+  // Fallback: Force play on document touch to bypass any mobile autoplay restrictions
   const forcePlay = () => {
     document.querySelectorAll('.video-card video').forEach(video => {
-      if (video.src && video.src !== '' && video.paused) {
+      if (video.paused) {
         video.play().catch(() => {});
       }
     });
