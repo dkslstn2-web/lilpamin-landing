@@ -29,7 +29,7 @@ function initCountdownTimer() {
     if (diff <= 0) {
       // Reset if it somehow reaches 0
       timerValues.forEach(el => el.textContent = '00');
-      if (floatingTimer) floatingTimer.textContent = '종료 임두';
+      if (floatingTimer) floatingTimer.textContent = '종료 임박';
       return;
     }
 
